@@ -36,7 +36,7 @@
         <RepositoryUrl>https://github.com/SkyCD/SkyCD.Plugin.Metadata.Pdf</RepositoryUrl>
     </PropertyGroup>
     <ItemGroup>
-        <None Include="../../README.md;../../LICENSE;../../NOTICE-SkyCD-BSD-2-Clause.txt" Pack="true" PackagePath="/" />
+        <None Include="../../README.md;../../LICENSE" Pack="true" PackagePath="/" />
     </ItemGroup>
     <ItemGroup>
         <None Include="../../third-party/**/*.txt" Pack="true" PackagePath="third-party/%(RecursiveDir)" />
