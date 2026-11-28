@@ -1,0 +1,3 @@
+Docnet.Core.dll and native PDFium libraries
+Docnet.Core: MIT, https://github.com/GowenGit/docnet
+PDFium: BSD-3-Clause, https://pdfium.googlesource.com/pdfium/

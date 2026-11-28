@@ -1,0 +1,3 @@
+PdfPig assemblies
+License: Apache-2.0
+Source: https://github.com/UglyToad/PdfPig
