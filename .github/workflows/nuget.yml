@@ -54,6 +54,27 @@ jobs:
             dotnet test $project --configuration Release --no-restore
           }
       - run: dotnet pack "$PLUGIN_PROJECT" --configuration Release --no-restore --output artifacts
+      - name: Verify packaged Windows x64 native dependencies
+        shell: pwsh
+        run: |
+          $package = Get-ChildItem artifacts -Filter '*.nupkg' | Select-Object -First 1
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($package.FullName)
+          try {
+            $manifest = $archive.Entries | Where-Object Name -eq "$env:PLUGIN_ID.deps.json"
+            $prefix = $manifest.FullName.Substring(0, $manifest.FullName.Length - $manifest.Name.Length)
+            $reader = [System.IO.StreamReader]::new($manifest.Open())
+            $deps = $reader.ReadToEnd() | ConvertFrom-Json -AsHashtable
+            $reader.Dispose()
+            $paths = $deps.targets[$deps.runtimeTarget.name].Values | ForEach-Object {
+              $_.runtimeTargets.Keys | Where-Object { $_ -like 'runtimes/win-x64/native/*.dll' }
+            }
+            if (-not $paths) { throw 'No Windows x64 native DLLs found in the dependency manifest.' }
+            foreach ($path in $paths) {
+              if (-not $archive.GetEntry("$prefix$path")) { throw "Missing native package entry $prefix$path." }
+            }
+          } finally {
+            $archive.Dispose()
+          }
       - name: Validate the tag and select the release package
         if: github.ref_type == 'tag' || inputs.version != ''
         shell: pwsh
