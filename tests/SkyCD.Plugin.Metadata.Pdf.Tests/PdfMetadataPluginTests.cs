@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Linq;
 using System.Threading;
@@ -67,12 +68,11 @@ public class PdfMetadataPluginTests
         Assert.Equal("SkyCD Writer", Text(result, PdfSchema.Creator));
         Assert.Equal("SkyCD Producer", Text(result, PdfSchema.Producer));
 
-        var createdValue = result.Values.Single(value => value.Key == PdfSchema.CreatedAt);
-        Assert.Equal(MediaMetadataType.Timestamp, createdValue.Type);
-        Assert.Equal(created, createdValue.Timestamp);
+        var createdValue = Assert.IsType<DateTimeOffset>(result[PdfSchema.CreatedAt]);
+        Assert.Equal(created, createdValue);
 
-        var modifiedValue = result.Values.Single(value => value.Key == PdfSchema.ModifiedAt);
-        Assert.Equal(modified, modifiedValue.Timestamp);
+        var modifiedValue = Assert.IsType<DateTimeOffset>(result[PdfSchema.ModifiedAt]);
+        Assert.Equal(modified, modifiedValue);
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public class PdfMetadataPluginTests
 
         Assert.Null(Text(result, PdfSchema.Title));
         Assert.Null(Text(result, PdfSchema.Author));
-        Assert.DoesNotContain(result.Values, value => value.Key == PdfSchema.CreatedAt);
+        Assert.DoesNotContain(PdfSchema.CreatedAt, result.Keys);
         Assert.Equal(1L, Integer(result, PdfSchema.PageCount));
     }
 
@@ -101,11 +101,7 @@ public class PdfMetadataPluginTests
         var pdf = PdfFixtures.LongText(500);
         var plugin = new PdfMetadataPlugin(new PdfPluginOptions(maxTextExcerptCharacters: 100));
 
-        var result = await plugin.ExtractAsync(
-            new MediaItem(".pdf", "application/pdf", pdf.Length),
-            new ByteArrayMediaSource(pdf),
-            null,
-            CancellationToken.None);
+        var result = await GatherAsync(plugin, new ByteArrayMetadataStream(pdf), CancellationToken.None);
 
         Assert.Equal(100, Text(result, PdfSchema.TextExcerpt)!.Length);
         Assert.True(Boolean(result, PdfSchema.TextExcerptTruncated));
@@ -117,8 +113,8 @@ public class PdfMetadataPluginTests
         var result = await ExtractAsync(PdfFixtures.Textless());
 
         Assert.Equal(2L, Integer(result, PdfSchema.PageCount));
-        Assert.DoesNotContain(result.Values, value => value.Key == PdfSchema.TextExcerpt);
-        Assert.DoesNotContain(result.Values, value => value.Key == PdfSchema.TextExcerptTruncated);
+        Assert.DoesNotContain(PdfSchema.TextExcerpt, result.Keys);
+        Assert.DoesNotContain(PdfSchema.TextExcerptTruncated, result.Keys);
     }
 
     [Fact]
@@ -158,11 +154,10 @@ public class PdfMetadataPluginTests
     public async Task OversizedSource_IsRejectedBeforeAnyByteIsRead()
     {
         var pdf = PdfFixtures.Document();
-        var source = new ByteArrayMediaSource(pdf);
+        var source = new ByteArrayMetadataStream(pdf);
         var plugin = new PdfMetadataPlugin(new PdfPluginOptions(maxSourceBytes: pdf.Length - 1));
 
-        await Assert.ThrowsAsync<PdfSourceTooLargeException>(() => plugin.ExtractAsync(
-            new MediaItem(".pdf", "application/pdf", pdf.Length), source, null, CancellationToken.None));
+        await Assert.ThrowsAsync<PdfSourceTooLargeException>(() => GatherAsync(plugin, source, CancellationToken.None));
 
         Assert.Equal(0, source.ChargedBytes);
     }
@@ -171,12 +166,11 @@ public class PdfMetadataPluginTests
     public async Task CancelledToken_StopsBeforeReadingTheSource()
     {
         var pdf = PdfFixtures.Document();
-        var source = new ByteArrayMediaSource(pdf);
+        var source = new ByteArrayMetadataStream(pdf);
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new PdfMetadataPlugin().ExtractAsync(
-            new MediaItem(".pdf", "application/pdf", pdf.Length), source, null, cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherAsync(new PdfMetadataPlugin(), source, cancelled.Token));
 
         Assert.Equal(0, source.ChargedBytes);
     }
@@ -191,16 +185,8 @@ public class PdfMetadataPluginTests
             author: "Author",
             createdAt: new DateTimeOffset(2020, 1, 2, 3, 4, 5, TimeSpan.Zero)));
 
-        Assert.NotEmpty(result.Values);
-        foreach (var value in result.Values)
-        {
-            var field = schema.Fields.SingleOrDefault(candidate => candidate.Key == value.Key);
-            Assert.NotNull(field);
-            Assert.Equal(field!.Type, value.Type);
-        }
-
-        Assert.Equal(result.Values.Count,
-            result.Values.Select(value => value.Key).Distinct(StringComparer.Ordinal).Count());
+        Assert.NotEmpty(result);
+        Assert.All(result.Keys, key => Assert.Contains(schema.Fields, field => field.Key == key));
     }
 
     [Fact]
@@ -220,31 +206,37 @@ public class PdfMetadataPluginTests
         // The plugin is handed bytes, not a path, so a document referencing an external file cannot make it
         // reach the disk. The only observable effect of a read is the charge against the source budget.
         var pdf = PdfFixtures.Document(pageCount: 3);
-        var source = new ByteArrayMediaSource(pdf);
+        var source = new ByteArrayMetadataStream(pdf);
 
-        await new PdfMetadataPlugin().ExtractAsync(
-            new MediaItem(".pdf", "application/pdf", pdf.Length), source, null, CancellationToken.None);
+        await GatherAsync(new PdfMetadataPlugin(), source, CancellationToken.None);
 
         Assert.Equal(pdf.Length, source.ChargedBytes);
         Assert.True(source.ReadCount < 64, $"A {pdf.Length} byte document took {source.ReadCount} host reads.");
     }
 
-    internal static Task<MediaExtractionResult> ExtractAsync(byte[] pdf) =>
-        new PdfMetadataPlugin().ExtractAsync(
-            new MediaItem(".pdf", "application/pdf", pdf.Length),
-            new ByteArrayMediaSource(pdf),
-            progress: null,
-            CancellationToken.None);
+    internal static Task<Dictionary<string, object>> ExtractAsync(byte[] pdf) =>
+        GatherAsync(new PdfMetadataPlugin(), new ByteArrayMetadataStream(pdf), CancellationToken.None);
 
-    internal static string? Text(MediaExtractionResult result, string key) =>
-        result.Values.FirstOrDefault(value => value.Key == key)?.Text;
+    internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer,
+        ByteArrayMetadataStream source, CancellationToken token)
+    {
+        using (source)
+        using (var input = new MetadataGatheringInput("fixture.pdf", source))
+        {
+            var properties = new Dictionary<string, object>();
+            await gatherer.GatherAsync(MetadataTarget.FilePath("fixture.pdf"), properties, input, token);
+            return properties;
+        }
+    }
 
-    internal static long? Integer(MediaExtractionResult result, string key) =>
-        result.Values.FirstOrDefault(value => value.Key == key)?.Integer;
+    internal static string? Text(Dictionary<string, object> properties, string key) =>
+        properties.GetValueOrDefault(key) as string;
 
-    internal static double? Number(MediaExtractionResult result, string key) =>
-        result.Values.FirstOrDefault(value => value.Key == key)?.Number;
+    internal static long? Integer(Dictionary<string, object> properties, string key) =>
+        properties.TryGetValue(key, out var value) ? Convert.ToInt64(value) : null;
 
-    internal static bool? Boolean(MediaExtractionResult result, string key) =>
-        result.Values.FirstOrDefault(value => value.Key == key)?.Boolean;
+    internal static double? Number(Dictionary<string, object> properties, string key) =>
+        properties.GetValueOrDefault(key) as double?;
+    internal static bool? Boolean(Dictionary<string, object> properties, string key) =>
+        properties.GetValueOrDefault(key) as bool?;
 }
