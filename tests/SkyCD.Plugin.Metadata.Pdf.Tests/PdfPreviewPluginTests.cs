@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.IO;
 using System.Threading;
@@ -22,20 +23,19 @@ public class PdfPreviewPluginTests
 
         Assert.Equal([".pdf"], descriptor.Extensions);
         Assert.Equal("skycd.pdf.preview", descriptor.Schema.Id);
-        Assert.Empty(descriptor.Schema.Fields);
+        Assert.Equal(MetadataPropertyNames.Preview, Assert.Single(descriptor.Schema.Fields).Key);
     }
 
     [Fact]
     public async Task WithoutARasterizer_ReturnsNoArtifactAndNeverReadsTheSource()
     {
         var pdf = PdfFixtures.Document();
-        var source = new ByteArrayMediaSource(pdf);
+        var source = new ByteArrayMetadataStream(pdf);
         var plugin = new PdfPreviewPlugin(PdfPluginOptions.Default, new StubRenderer(available: false, null));
 
-        var result = await plugin.GeneratePreviewAsync(
-            new MediaItem(".pdf", "application/pdf", pdf.Length), source, null, CancellationToken.None);
+        var result = await GetPreviewAsync(plugin, source, CancellationToken.None);
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
         Assert.Equal(0, source.ChargedBytes);
     }
 
@@ -45,13 +45,9 @@ public class PdfPreviewPluginTests
         var pdf = PdfFixtures.Document();
         var plugin = new PdfPreviewPlugin(PdfPluginOptions.Default, new StubRenderer(true, null));
 
-        var result = await plugin.GeneratePreviewAsync(
-            new MediaItem(".pdf", "application/pdf", pdf.Length),
-            new ByteArrayMediaSource(pdf),
-            null,
-            CancellationToken.None);
+        var result = await GetPreviewAsync(plugin, new ByteArrayMetadataStream(pdf), CancellationToken.None);
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
     }
 
     [Fact]
@@ -61,14 +57,9 @@ public class PdfPreviewPluginTests
         var renderer = new StubRenderer(true, payload);
         var pdf = PdfFixtures.Document();
 
-        var result = await new PdfPreviewPlugin(new PdfPluginOptions(maxThumbnailDimension: 400), renderer)
-            .GeneratePreviewAsync(
-                new MediaItem(".pdf", "application/pdf", pdf.Length),
-                new ByteArrayMediaSource(pdf),
-                null,
-                CancellationToken.None);
+        var result = await GetPreviewAsync(new PdfPreviewPlugin(new PdfPluginOptions(maxThumbnailDimension: 400), renderer), new ByteArrayMetadataStream(pdf), CancellationToken.None);
 
-        var artifact = Assert.Single(result.Artifacts);
+        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
         Assert.Equal("image/png", artifact.ContentType);
         Assert.Equal(payload, artifact.Data.ToArray());
 
@@ -84,11 +75,7 @@ public class PdfPreviewPluginTests
         var renderer = new StubRenderer(true, new byte[] { 1 });
 
         await Assert.ThrowsAsync<PdfAuthenticationRequiredException>(
-            () => new PdfPreviewPlugin(PdfPluginOptions.Default, renderer).GeneratePreviewAsync(
-                new MediaItem(".pdf", "application/pdf", pdf.Length),
-                new ByteArrayMediaSource(pdf),
-                null,
-                CancellationToken.None));
+            () => GetPreviewAsync(new PdfPreviewPlugin(PdfPluginOptions.Default, renderer), new ByteArrayMetadataStream(pdf), CancellationToken.None));
 
         Assert.Equal(0, renderer.Calls);
     }
@@ -99,26 +86,19 @@ public class PdfPreviewPluginTests
         var pdf = PdfFixtures.Malformed();
 
         await Assert.ThrowsAsync<PdfDecodeException>(
-            () => new PdfPreviewPlugin(PdfPluginOptions.Default, new StubRenderer(true, new byte[] { 1 }))
-                .GeneratePreviewAsync(
-                    new MediaItem(".pdf", "application/pdf", pdf.Length),
-                    new ByteArrayMediaSource(pdf),
-                    null,
-                    CancellationToken.None));
+            () => GetPreviewAsync(new PdfPreviewPlugin(PdfPluginOptions.Default, new StubRenderer(true, new byte[] { 1 })), new ByteArrayMetadataStream(pdf), CancellationToken.None));
     }
 
     [Fact]
     public async Task CancelledToken_StopsBeforeReadingTheSource()
     {
         var pdf = PdfFixtures.Document();
-        var source = new ByteArrayMediaSource(pdf);
+        var source = new ByteArrayMetadataStream(pdf);
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => new PdfPreviewPlugin(PdfPluginOptions.Default, new StubRenderer(true, null))
-                .GeneratePreviewAsync(
-                    new MediaItem(".pdf", "application/pdf", pdf.Length), source, null, cancelled.Token));
+            () => GetPreviewAsync(new PdfPreviewPlugin(PdfPluginOptions.Default, new StubRenderer(true, null)), source, cancelled.Token));
 
         Assert.Equal(0, source.ChargedBytes);
     }
@@ -160,6 +140,13 @@ public class PdfPreviewPluginTests
     }
 
     /// <summary>Stub rasterizer that records how the plugin asked for a page.</summary>
+    private static async Task<MediaPreviewArtifact?> GetPreviewAsync(PdfPreviewPlugin plugin,
+        ByteArrayMetadataStream source, CancellationToken token)
+    {
+        var properties = await PdfMetadataPluginTests.GatherAsync(plugin, source, token);
+        return properties.GetValueOrDefault(MetadataPropertyNames.Preview) as MediaPreviewArtifact;
+    }
+
     private sealed class StubRenderer : IPdfPageRenderer
     {
         private readonly byte[]? image;

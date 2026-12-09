@@ -28,21 +28,12 @@ public sealed class PdfMetadataPlugin : IMetadataGatherer
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
-        input.File is not null && input.FileSource is not null;
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Success(SourceId, null, NoFacts));
-
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
-    {
-        var data = await ExtractAsync(input.File!, input.FileSource!, input.Progress, cancellationToken).ConfigureAwait(false);
-        return new MetadataGatheringResult(SourceId, null, true, NoFacts, null) { Extraction = data };
-    }
-
-    private static readonly IReadOnlyDictionary<string, string> NoFacts = new Dictionary<string, string>();
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
     private readonly PdfPluginOptions options;
 
@@ -59,13 +50,13 @@ public sealed class PdfMetadataPlugin : IMetadataGatherer
     public MediaDescriptor Descriptor =>
         new(PdfSchema.Extensions, PdfSchema.ContentTypes, PdfSchema.Metadata);
 
-    public async Task<MediaExtractionResult> ExtractAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        var data = await PdfSourceReader.ReadAllAsync(item, source, options.MaxSourceBytes, cancellationToken)
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(SourceId);
+
+        var data = await PdfSourceReader.ReadAllAsync(input, properties, options.MaxSourceBytes, cancellationToken)
             .ConfigureAwait(false);
 
         PdfDocument document;
@@ -100,41 +91,38 @@ public sealed class PdfMetadataPlugin : IMetadataGatherer
         using (document)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            progress?.Report(new MediaProgress(0.4));
+            input.Progress?.Report(new MediaProgress(0.4));
 
-            var values = new List<MediaMetadataValue>
-            {
-                new(PdfSchema.Container, MediaMetadataType.Text, Text: "pdf"),
-                new(PdfSchema.PageCount, MediaMetadataType.Integer, Integer: document.NumberOfPages),
-                new(PdfSchema.IsEncrypted, MediaMetadataType.Boolean, Boolean: document.IsEncrypted)
-            };
+            properties[PdfSchema.Container] = "pdf";
+            properties[PdfSchema.PageCount] = document.NumberOfPages;
+            properties[PdfSchema.IsEncrypted] = document.IsEncrypted;
 
             if (document.Version > 0)
             {
-                values.Add(new MediaMetadataValue(PdfSchema.PdfVersion, MediaMetadataType.Number, Number: document.Version));
+                properties[PdfSchema.PdfVersion] = document.Version;
             }
 
             var information = document.Information;
-            AddText(values, PdfSchema.Title, information.Title);
-            AddText(values, PdfSchema.Author, information.Author);
-            AddText(values, PdfSchema.Subject, information.Subject);
-            AddText(values, PdfSchema.Keywords, information.Keywords);
-            AddText(values, PdfSchema.Creator, information.Creator);
-            AddText(values, PdfSchema.Producer, information.Producer);
-            AddTimestamp(values, PdfSchema.CreatedAt, information.GetCreatedDateTimeOffset());
-            AddTimestamp(values, PdfSchema.ModifiedAt, information.GetModifiedDateTimeOffset());
+            AddText(properties, PdfSchema.Title, information.Title);
+            AddText(properties, PdfSchema.Author, information.Author);
+            AddText(properties, PdfSchema.Subject, information.Subject);
+            AddText(properties, PdfSchema.Keywords, information.Keywords);
+            AddText(properties, PdfSchema.Creator, information.Creator);
+            AddText(properties, PdfSchema.Producer, information.Producer);
+            AddTimestamp(properties, PdfSchema.CreatedAt, information.GetCreatedDateTimeOffset());
+            AddTimestamp(properties, PdfSchema.ModifiedAt, information.GetModifiedDateTimeOffset());
 
-            AddFirstPageGeometry(values, document);
-            progress?.Report(new MediaProgress(0.7));
+            AddFirstPageGeometry(properties, document);
+            input.Progress?.Report(new MediaProgress(0.7));
 
-            AddTextExcerpt(values, document, cancellationToken);
+            AddTextExcerpt(properties, document, cancellationToken);
 
-            progress?.Report(new MediaProgress(1));
-            return new MediaExtractionResult(values);
+            input.Progress?.Report(new MediaProgress(1));
+            return MetadataGatheringResult.Success(SourceId);
         }
     }
 
-    private void AddFirstPageGeometry(List<MediaMetadataValue> values, PdfDocument document)
+    private void AddFirstPageGeometry(IDictionary<string, object> properties, PdfDocument document)
     {
         if (document.NumberOfPages < 1)
         {
@@ -146,12 +134,12 @@ public sealed class PdfMetadataPlugin : IMetadataGatherer
             var page = document.GetPage(1);
             if (page.Width > 0)
             {
-                values.Add(new MediaMetadataValue(PdfSchema.PageWidth, MediaMetadataType.Number, Number: Math.Round(page.Width, 2)));
+                properties[PdfSchema.PageWidth] = Math.Round(page.Width, 2);
             }
 
             if (page.Height > 0)
             {
-                values.Add(new MediaMetadataValue(PdfSchema.PageHeight, MediaMetadataType.Number, Number: Math.Round(page.Height, 2)));
+                properties[PdfSchema.PageHeight] = Math.Round(page.Height, 2);
             }
         }
         catch (Exception exception) when (exception is PdfDocumentEncryptedException or InvalidOperationException)
@@ -165,7 +153,7 @@ public sealed class PdfMetadataPlugin : IMetadataGatherer
     /// than a page count, so a single dense page cannot blow past it, and truncation is reported explicitly
     /// so a consumer knows a search miss may be outside the excerpt.
     /// </summary>
-    private void AddTextExcerpt(List<MediaMetadataValue> values, PdfDocument document, CancellationToken cancellationToken)
+    private void AddTextExcerpt(IDictionary<string, object> properties, PdfDocument document, CancellationToken cancellationToken)
     {
         var builder = new StringBuilder();
         var truncated = false;
@@ -219,9 +207,8 @@ public sealed class PdfMetadataPlugin : IMetadataGatherer
             return;
         }
 
-        values.Add(new MediaMetadataValue(PdfSchema.TextExcerpt, MediaMetadataType.Text, Text: builder.ToString()));
-        values.Add(new MediaMetadataValue(
-            PdfSchema.TextExcerptTruncated, MediaMetadataType.Boolean, Boolean: truncated));
+        properties[PdfSchema.TextExcerpt] = builder.ToString();
+        properties[PdfSchema.TextExcerptTruncated] = truncated;
     }
 
     /// <summary>
@@ -236,19 +223,19 @@ public sealed class PdfMetadataPlugin : IMetadataGatherer
         return tail.Contains("/Encrypt", StringComparison.Ordinal);
     }
 
-    private static void AddText(List<MediaMetadataValue> values, string key, string? text)
+    private static void AddText(IDictionary<string, object> properties, string key, string? text)
     {
         if (!string.IsNullOrWhiteSpace(text))
         {
-            values.Add(new MediaMetadataValue(key, MediaMetadataType.Text, Text: text.Trim()));
+            properties[key] = text.Trim();
         }
     }
 
-    private static void AddTimestamp(List<MediaMetadataValue> values, string key, DateTimeOffset? timestamp)
+    private static void AddTimestamp(IDictionary<string, object> properties, string key, DateTimeOffset? timestamp)
     {
         if (timestamp is { } value)
         {
-            values.Add(new MediaMetadataValue(key, MediaMetadataType.Timestamp, Timestamp: value));
+            properties[key] = value;
         }
     }
 }

@@ -44,24 +44,24 @@ public static class PdfSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new MediaMetadataField(Container, MediaMetadataType.Text),
-        new MediaMetadataField(PageCount, MediaMetadataType.Integer),
-        new MediaMetadataField(PdfVersion, MediaMetadataType.Number),
-        new MediaMetadataField(PageWidth, MediaMetadataType.Number, "pt"),
-        new MediaMetadataField(PageHeight, MediaMetadataType.Number, "pt"),
-        new MediaMetadataField(IsEncrypted, MediaMetadataType.Boolean),
-        new MediaMetadataField(Title, MediaMetadataType.Text),
-        new MediaMetadataField(Author, MediaMetadataType.Text),
-        new MediaMetadataField(Subject, MediaMetadataType.Text),
-        new MediaMetadataField(Keywords, MediaMetadataType.Text),
-        new MediaMetadataField(Creator, MediaMetadataType.Text),
-        new MediaMetadataField(Producer, MediaMetadataType.Text),
-        new MediaMetadataField(CreatedAt, MediaMetadataType.Timestamp),
-        new MediaMetadataField(ModifiedAt, MediaMetadataType.Timestamp),
-        new MediaMetadataField(TextExcerpt, MediaMetadataType.Text),
-        new MediaMetadataField(TextExcerptTruncated, MediaMetadataType.Boolean)
+        new MediaMetadataField(Container),
+        new MediaMetadataField(PageCount),
+        new MediaMetadataField(PdfVersion),
+        new MediaMetadataField(PageWidth, "pt"),
+        new MediaMetadataField(PageHeight, "pt"),
+        new MediaMetadataField(IsEncrypted),
+        new MediaMetadataField(Title),
+        new MediaMetadataField(Author),
+        new MediaMetadataField(Subject),
+        new MediaMetadataField(Keywords),
+        new MediaMetadataField(Creator),
+        new MediaMetadataField(Producer),
+        new MediaMetadataField(CreatedAt),
+        new MediaMetadataField(ModifiedAt),
+        new MediaMetadataField(TextExcerpt),
+        new MediaMetadataField(TextExcerptTruncated)
     ]);
 
     /// <summary>Preview results carry the rendered page rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, []);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(MetadataPropertyNames.Preview)]);
 }
