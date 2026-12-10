@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using System;
 using System.IO;
@@ -23,7 +24,7 @@ public class PdfPreviewPluginTests
 
         Assert.Equal([".pdf"], descriptor.Extensions);
         Assert.Equal("skycd.pdf.preview", descriptor.Schema.Id);
-        Assert.Equal(MetadataPropertyNames.Preview, Assert.Single(descriptor.Schema.Fields).Key);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.Schema.Fields).Key);
     }
 
     [Fact]
@@ -144,7 +145,7 @@ public class PdfPreviewPluginTests
         ByteArrayMetadataStream source, CancellationToken token)
     {
         var properties = await PdfMetadataPluginTests.GatherAsync(plugin, source, token);
-        return properties.GetValueOrDefault(MetadataPropertyNames.Preview) as MediaPreviewArtifact;
+        return properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) as MediaPreviewArtifact;
     }
 
     private sealed class StubRenderer : IPdfPageRenderer
