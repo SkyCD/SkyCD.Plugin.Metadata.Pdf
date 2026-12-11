@@ -14,14 +14,13 @@ namespace SkyCD.Plugin.Metadata.Pdf.Tests;
 public class PdfMetadataPluginTests
 {
     [Fact]
-    public void Descriptor_ClaimsOnlyPdfAndAVersionedSchema()
+    public void Descriptor_ClaimsOnlyPdf()
     {
-        var descriptor = new PdfMetadataPlugin().Descriptor;
+        var descriptor = new PdfMetadataPlugin();
 
-        Assert.Equal([".pdf"], descriptor.Extensions);
-        Assert.Equal(["application/pdf"], descriptor.ContentTypes);
-        Assert.Equal("skycd.pdf.metadata", descriptor.Schema.Id);
-        Assert.Equal(1, descriptor.Schema.Version);
+        Assert.Equal([".pdf"], descriptor.SupportedExtensions);
+        Assert.Equal(["application/pdf"], descriptor.SupportedContentTypes);
+
     }
 
     [Fact]
@@ -173,20 +172,6 @@ public class PdfMetadataPluginTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherAsync(new PdfMetadataPlugin(), source, cancelled.Token));
 
         Assert.Equal(0, source.ChargedBytes);
-    }
-
-    [Fact]
-    public async Task EveryReturnedValue_ConformsToTheDeclaredSchema()
-    {
-        var schema = PdfSchema.Metadata;
-        var result = await ExtractAsync(PdfFixtures.Document(
-            pageCount: 2,
-            title: "Title",
-            author: "Author",
-            createdAt: new DateTimeOffset(2020, 1, 2, 3, 4, 5, TimeSpan.Zero)));
-
-        Assert.NotEmpty(result);
-        Assert.All(result.Keys, key => Assert.Contains(schema.Fields, field => field.Key == key));
     }
 
     [Fact]

@@ -1,4 +1,5 @@
-using SkyCD.SDK.Capabilities.Properties;
+using System;
+using SkyCD.SDK.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
 
@@ -12,10 +13,8 @@ namespace SkyCD.Plugin.Metadata.Pdf.Models;
 public static class PdfSchema
 {
     public const string MetadataSchemaId = "skycd.pdf.metadata";
-    public const int MetadataSchemaVersion = 1;
 
     public const string PreviewSchemaId = "skycd.pdf.preview";
-    public const int PreviewSchemaVersion = 2;
 
     public const string Container = "Container";
     public const string PageCount = "PageCount";
@@ -43,26 +42,5 @@ public static class PdfSchema
 
     public static readonly IReadOnlyList<string> ContentTypes = ["application/pdf"];
 
-    public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
-        new MediaMetadataField(Container),
-        new MediaMetadataField(PageCount),
-        new MediaMetadataField(PdfVersion),
-        new MediaMetadataField(PageWidth, "pt"),
-        new MediaMetadataField(PageHeight, "pt"),
-        new MediaMetadataField(IsEncrypted),
-        new MediaMetadataField(Title),
-        new MediaMetadataField(Author),
-        new MediaMetadataField(Subject),
-        new MediaMetadataField(Keywords),
-        new MediaMetadataField(Creator),
-        new MediaMetadataField(Producer),
-        new MediaMetadataField(CreatedAt),
-        new MediaMetadataField(ModifiedAt),
-        new MediaMetadataField(TextExcerpt),
-        new MediaMetadataField(TextExcerptTruncated)
-    ]);
-
     /// <summary>Preview results carry the rendered page rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.Thumbnail)]);
 }
