@@ -141,13 +141,13 @@ public class PdfMetadataPluginTests
             _ => PdfFixtures.NotPdf()
         };
 
-        await Assert.ThrowsAsync<PdfDecodeException>(() => ExtractAsync(pdf));
+        await Assert.ThrowsAnyAsync<PdfDecodeException>(() => ExtractAsync(pdf));
     }
 
     [Fact]
     public async Task EmptySource_FailsWithADecodeError()
     {
-        await Assert.ThrowsAsync<PdfDecodeException>(() => ExtractAsync([]));
+        await Assert.ThrowsAsync<PdfEmptySourceException>(() => ExtractAsync([]));
     }
 
     [Fact]

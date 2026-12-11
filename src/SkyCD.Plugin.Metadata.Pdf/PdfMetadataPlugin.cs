@@ -85,7 +85,7 @@ public sealed class PdfMetadataPlugin : IMetadataGatherer
                 throw new PdfAuthenticationRequiredException("the document is password protected", exception);
             }
 
-            throw new PdfDecodeException("the document structure could not be parsed", exception);
+            throw new PdfDocumentParseException(exception);
         }
 
         using (document)
