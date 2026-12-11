@@ -20,11 +20,11 @@ public class PdfPreviewPluginTests
     [Fact]
     public void Descriptor_ClaimsOnlyPdfWithAPreviewSchema()
     {
-        var descriptor = new PdfPreviewPlugin(PdfPluginOptions.Default, new StubRenderer(true, null)).Descriptor;
+        var descriptor = new PdfPreviewPlugin(PdfPluginOptions.Default, new StubRenderer(true, null));
 
-        Assert.Equal([".pdf"], descriptor.Extensions);
-        Assert.Equal("skycd.pdf.preview", descriptor.SchemaId);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.PropertyKeys));
+        Assert.Equal([".pdf"], descriptor.FileExtensions);
+        Assert.Equal("skycd.pdf.preview", descriptor.OutputSchemaId);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.OutputPropertyKeys));
     }
 
     [Fact]

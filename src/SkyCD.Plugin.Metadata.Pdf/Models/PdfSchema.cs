@@ -44,8 +44,12 @@ public static class PdfSchema
 
     public static readonly IReadOnlyList<string> ContentTypes = ["application/pdf"];
 
-    public static MediaDescriptor Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
+    public static readonly IReadOnlyDictionary<string, string> MetadataUnits = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        [PageWidth] = "pt",
+        [PageHeight] = "pt"
+    };
+    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
         Container,
         PageCount,
         PdfVersion,
@@ -62,12 +66,8 @@ public static class PdfSchema
         ModifiedAt,
         TextExcerpt,
         TextExcerptTruncated
-    ], new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        [PageWidth] = "pt",
-        [PageHeight] = "pt"
-    });
+    ];
 
     /// <summary>Preview results carry the rendered page rather than values, so the schema is identity only.</summary>
-    public static MediaDescriptor Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail]);
+    public static readonly IReadOnlyList<string> PreviewPropertyKeys = [KnownPropertyKeys.Thumbnail];
 }

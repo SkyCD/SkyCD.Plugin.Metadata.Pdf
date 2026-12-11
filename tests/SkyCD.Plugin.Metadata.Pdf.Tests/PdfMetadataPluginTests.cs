@@ -16,12 +16,12 @@ public class PdfMetadataPluginTests
     [Fact]
     public void Descriptor_ClaimsOnlyPdfAndAVersionedSchema()
     {
-        var descriptor = new PdfMetadataPlugin().Descriptor;
+        var descriptor = new PdfMetadataPlugin();
 
-        Assert.Equal([".pdf"], descriptor.Extensions);
-        Assert.Equal(["application/pdf"], descriptor.ContentTypes);
-        Assert.Equal("skycd.pdf.metadata", descriptor.SchemaId);
-        Assert.Equal(1, descriptor.SchemaVersion);
+        Assert.Equal([".pdf"], descriptor.FileExtensions);
+        Assert.Equal(["application/pdf"], descriptor.FileContentTypes);
+        Assert.Equal("skycd.pdf.metadata", descriptor.OutputSchemaId);
+        Assert.Equal(1, descriptor.OutputSchemaVersion);
     }
 
     [Fact]
@@ -178,7 +178,6 @@ public class PdfMetadataPluginTests
     [Fact]
     public async Task EveryReturnedValue_ConformsToTheDeclaredSchema()
     {
-        var schema = PdfSchema.Metadata;
         var result = await ExtractAsync(PdfFixtures.Document(
             pageCount: 2,
             title: "Title",
@@ -186,7 +185,7 @@ public class PdfMetadataPluginTests
             createdAt: new DateTimeOffset(2020, 1, 2, 3, 4, 5, TimeSpan.Zero)));
 
         Assert.NotEmpty(result);
-        Assert.All(result.Keys, key => Assert.Contains(key, schema.PropertyKeys));
+        Assert.All(result.Keys, key => Assert.Contains(key, PdfSchema.MetadataPropertyKeys));
     }
 
     [Fact]

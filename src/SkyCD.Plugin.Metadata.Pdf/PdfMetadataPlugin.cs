@@ -23,11 +23,9 @@ namespace SkyCD.Plugin.Metadata.Pdf;
 /// </remarks>
 public sealed class PdfMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.SchemaId;
+    public string SourceId => OutputSchemaId;
     public string DisplayName => "Pdf Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.FileName is not null;
 
@@ -47,8 +45,14 @@ public sealed class PdfMetadataPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public MediaDescriptor Descriptor =>
-        PdfSchema.Metadata with { Extensions = PdfSchema.Extensions, ContentTypes = PdfSchema.ContentTypes };
+    public string OutputSchemaId => PdfSchema.MetadataSchemaId;
+    public int OutputSchemaVersion => PdfSchema.MetadataSchemaVersion;
+    public IReadOnlyList<string> OutputPropertyKeys => PdfSchema.MetadataPropertyKeys;
+    public IReadOnlyDictionary<string, string>? OutputUnits => PdfSchema.MetadataUnits;
+    public IReadOnlyList<string> FileExtensions => PdfSchema.Extensions;
+    public IReadOnlyList<string> FileContentTypes => PdfSchema.ContentTypes;
+    public int FilePriority => 0;
+    public bool IsFileOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
