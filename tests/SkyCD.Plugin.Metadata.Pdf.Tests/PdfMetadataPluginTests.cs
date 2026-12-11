@@ -16,7 +16,7 @@ public class PdfMetadataPluginTests
     [Fact]
     public void Descriptor_ClaimsOnlyPdf()
     {
-        var descriptor = new PdfMetadataPlugin();
+        var descriptor = new PdfMetadataPlugin(new RecordingTranslationRegistry());
 
         Assert.Equal([".pdf"], descriptor.SupportedExtensions);
         Assert.Equal(["application/pdf"], descriptor.SupportedContentTypes);
@@ -98,7 +98,7 @@ public class PdfMetadataPluginTests
     public async Task ExcerptIsCutAtTheBound_AndTruncationIsReported()
     {
         var pdf = PdfFixtures.LongText(500);
-        var plugin = new PdfMetadataPlugin(new PdfPluginOptions(maxTextExcerptCharacters: 100));
+        var plugin = new PdfMetadataPlugin(new RecordingTranslationRegistry(), new PdfPluginOptions(maxTextExcerptCharacters: 100));
 
         var result = await GatherAsync(plugin, new ByteArrayMetadataStream(pdf), CancellationToken.None);
 
@@ -154,7 +154,7 @@ public class PdfMetadataPluginTests
     {
         var pdf = PdfFixtures.Document();
         var source = new ByteArrayMetadataStream(pdf);
-        var plugin = new PdfMetadataPlugin(new PdfPluginOptions(maxSourceBytes: pdf.Length - 1));
+        var plugin = new PdfMetadataPlugin(new RecordingTranslationRegistry(), new PdfPluginOptions(maxSourceBytes: pdf.Length - 1));
 
         await Assert.ThrowsAsync<PdfSourceTooLargeException>(() => GatherAsync(plugin, source, CancellationToken.None));
 
@@ -169,7 +169,7 @@ public class PdfMetadataPluginTests
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherAsync(new PdfMetadataPlugin(), source, cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GatherAsync(new PdfMetadataPlugin(new RecordingTranslationRegistry()), source, cancelled.Token));
 
         Assert.Equal(0, source.ChargedBytes);
     }
@@ -193,14 +193,14 @@ public class PdfMetadataPluginTests
         var pdf = PdfFixtures.Document(pageCount: 3);
         var source = new ByteArrayMetadataStream(pdf);
 
-        await GatherAsync(new PdfMetadataPlugin(), source, CancellationToken.None);
+        await GatherAsync(new PdfMetadataPlugin(new RecordingTranslationRegistry()), source, CancellationToken.None);
 
         Assert.Equal(pdf.Length, source.ChargedBytes);
         Assert.True(source.ReadCount < 64, $"A {pdf.Length} byte document took {source.ReadCount} host reads.");
     }
 
     internal static Task<Dictionary<string, object>> ExtractAsync(byte[] pdf) =>
-        GatherAsync(new PdfMetadataPlugin(), new ByteArrayMetadataStream(pdf), CancellationToken.None);
+        GatherAsync(new PdfMetadataPlugin(new RecordingTranslationRegistry()), new ByteArrayMetadataStream(pdf), CancellationToken.None);
 
     internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer,
         ByteArrayMetadataStream source, CancellationToken token)

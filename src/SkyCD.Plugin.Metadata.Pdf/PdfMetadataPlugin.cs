@@ -1,3 +1,4 @@
+using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -34,14 +35,12 @@ public sealed class PdfMetadataPlugin : IMetadataGatherer
 
     private readonly PdfPluginOptions options;
 
-    public PdfMetadataPlugin()
-        : this(PdfPluginOptions.Default)
+    public PdfMetadataPlugin(ITranslationRegistry registry, PdfPluginOptions? options = null)
     {
-    }
-
-    public PdfMetadataPlugin(PdfPluginOptions options)
-    {
-        this.options = options ?? throw new ArgumentNullException(nameof(options));
+        this.options = options ?? PdfPluginOptions.Default;
+        ArgumentNullException.ThrowIfNull(registry);
+        registry.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(PdfMetadataPlugin).Assembly,
+            "SkyCD.Plugin.Metadata.Pdf.Translations."));
     }
 
     public IReadOnlyList<string> SupportedExtensions => PdfSchema.Extensions;
