@@ -5,21 +5,21 @@ namespace SkyCD.Plugin.Metadata.Pdf.Exceptions;
 /// <summary>
 /// Exception thrown when a source claims to be a PDF but cannot be parsed.
 /// </summary>
-public sealed class PdfDecodeException : Exception
+public abstract class PdfDecodeException : Exception
 {
     private const string PredefinedMessage = "The PDF document could not be read.";
 
-    public PdfDecodeException()
+    protected PdfDecodeException()
         : base(PredefinedMessage)
     {
     }
 
-    public PdfDecodeException(string details)
+    protected PdfDecodeException(string details)
         : base($"{PredefinedMessage} Details: {details}")
     {
     }
 
-    public PdfDecodeException(string details, Exception innerException)
+    protected PdfDecodeException(string details, Exception innerException)
         : base($"{PredefinedMessage} Details: {details}", innerException)
     {
     }

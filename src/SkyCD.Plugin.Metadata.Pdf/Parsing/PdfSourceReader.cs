@@ -45,7 +45,7 @@ internal static class PdfSourceReader
             }
             catch (EndOfStreamException exception)
             {
-                throw new PdfDecodeException("the source ended before its reported length", exception);
+                throw new PdfTruncatedSourceException(exception);
             }
         }
         else
@@ -68,11 +68,11 @@ internal static class PdfSourceReader
         }
 
         if (bytes.Length == 0)
-            throw new PdfDecodeException("the source is empty");
+            throw new PdfEmptySourceException();
 
         if (bytes.Length < 5 || !StartsWithPdfMagic(bytes))
         {
-            throw new PdfDecodeException("the source does not start with a PDF header");
+            throw new PdfInvalidHeaderException();
         }
 
         return bytes;

@@ -102,7 +102,7 @@ public sealed class PdfPreviewPlugin : IMetadataGatherer
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            throw new PdfDecodeException("the document structure could not be parsed", exception);
+            throw new PdfDocumentParseException(exception);
         }
 
         input.Progress?.Report(new MediaProgress(0.4));

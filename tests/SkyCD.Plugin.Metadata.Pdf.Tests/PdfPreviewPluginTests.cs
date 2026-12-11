@@ -86,7 +86,7 @@ public class PdfPreviewPluginTests
     {
         var pdf = PdfFixtures.Malformed();
 
-        await Assert.ThrowsAsync<PdfDecodeException>(
+        await Assert.ThrowsAnyAsync<PdfDecodeException>(
             () => GetPreviewAsync(new PdfPreviewPlugin(PdfPluginOptions.Default, new StubRenderer(true, new byte[] { 1 })), new ByteArrayMetadataStream(pdf), CancellationToken.None));
     }
 
