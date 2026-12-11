@@ -13,10 +13,8 @@ namespace SkyCD.Plugin.Metadata.Pdf.Models;
 public static class PdfSchema
 {
     public const string MetadataSchemaId = "skycd.pdf.metadata";
-    public const int MetadataSchemaVersion = 1;
 
     public const string PreviewSchemaId = "skycd.pdf.preview";
-    public const int PreviewSchemaVersion = 2;
 
     public const string Container = "Container";
     public const string PageCount = "PageCount";
@@ -44,30 +42,5 @@ public static class PdfSchema
 
     public static readonly IReadOnlyList<string> ContentTypes = ["application/pdf"];
 
-    public static readonly IReadOnlyDictionary<string, string> MetadataUnits = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        [PageWidth] = "pt",
-        [PageHeight] = "pt"
-    };
-    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
-        Container,
-        PageCount,
-        PdfVersion,
-        PageWidth,
-        PageHeight,
-        IsEncrypted,
-        Title,
-        Author,
-        Subject,
-        Keywords,
-        Creator,
-        Producer,
-        CreatedAt,
-        ModifiedAt,
-        TextExcerpt,
-        TextExcerptTruncated
-    ];
-
     /// <summary>Preview results carry the rendered page rather than values, so the schema is identity only.</summary>
-    public static readonly IReadOnlyList<string> PreviewPropertyKeys = [KnownPropertyKeys.Thumbnail];
 }

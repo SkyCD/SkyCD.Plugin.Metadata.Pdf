@@ -24,7 +24,7 @@ namespace SkyCD.Plugin.Metadata.Pdf;
 /// </remarks>
 public sealed class PdfPreviewPlugin : IMetadataGatherer
 {
-    public string SourceId => OutputSchemaId;
+    public string SourceId => PdfSchema.PreviewSchemaId;
     public string DisplayName => "PDF Preview";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
@@ -54,10 +54,6 @@ public sealed class PdfPreviewPlugin : IMetadataGatherer
         this.renderer = renderer ?? throw new ArgumentNullException(nameof(renderer));
     }
 
-    public string OutputSchemaId => PdfSchema.PreviewSchemaId;
-    public int OutputSchemaVersion => PdfSchema.PreviewSchemaVersion;
-    public IReadOnlyList<string> OutputPropertyKeys => PdfSchema.PreviewPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => null;
     public IReadOnlyList<string> SupportedExtensions => PdfSchema.Extensions;
     public IReadOnlyList<string> SupportedContentTypes => PdfSchema.ContentTypes;
     public int GatheringPriority => 0;

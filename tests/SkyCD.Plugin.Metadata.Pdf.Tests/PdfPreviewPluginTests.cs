@@ -18,13 +18,12 @@ public class PdfPreviewPluginTests
     private static readonly byte[] PngMagic = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
     [Fact]
-    public void Descriptor_ClaimsOnlyPdfWithAPreviewSchema()
+    public void Descriptor_ClaimsOnlyPdf()
     {
         var descriptor = new PdfPreviewPlugin(PdfPluginOptions.Default, new StubRenderer(true, null));
 
         Assert.Equal([".pdf"], descriptor.SupportedExtensions);
-        Assert.Equal("skycd.pdf.preview", descriptor.OutputSchemaId);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.OutputPropertyKeys));
+
     }
 
     [Fact]
