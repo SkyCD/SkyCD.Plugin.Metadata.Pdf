@@ -23,7 +23,7 @@ namespace SkyCD.Plugin.Metadata.Pdf;
 /// </remarks>
 public sealed class PdfMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => Descriptor.SchemaId;
     public string DisplayName => "Pdf Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
@@ -48,7 +48,7 @@ public sealed class PdfMetadataPlugin : IMetadataGatherer
     }
 
     public MediaDescriptor Descriptor =>
-        new(PdfSchema.Extensions, PdfSchema.ContentTypes, PdfSchema.Metadata);
+        PdfSchema.Metadata with { Extensions = PdfSchema.Extensions, ContentTypes = PdfSchema.ContentTypes };
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)

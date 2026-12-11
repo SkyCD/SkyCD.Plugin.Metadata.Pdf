@@ -23,8 +23,8 @@ public class PdfPreviewPluginTests
         var descriptor = new PdfPreviewPlugin(PdfPluginOptions.Default, new StubRenderer(true, null)).Descriptor;
 
         Assert.Equal([".pdf"], descriptor.Extensions);
-        Assert.Equal("skycd.pdf.preview", descriptor.Schema.Id);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.Schema.PropertyKeys));
+        Assert.Equal("skycd.pdf.preview", descriptor.SchemaId);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.PropertyKeys));
     }
 
     [Fact]
