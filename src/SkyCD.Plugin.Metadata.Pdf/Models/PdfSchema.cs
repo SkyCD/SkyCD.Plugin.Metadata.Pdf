@@ -1,3 +1,4 @@
+using System;
 using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
@@ -45,24 +46,28 @@ public static class PdfSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new MediaMetadataField(Container),
-        new MediaMetadataField(PageCount),
-        new MediaMetadataField(PdfVersion),
-        new MediaMetadataField(PageWidth, "pt"),
-        new MediaMetadataField(PageHeight, "pt"),
-        new MediaMetadataField(IsEncrypted),
-        new MediaMetadataField(Title),
-        new MediaMetadataField(Author),
-        new MediaMetadataField(Subject),
-        new MediaMetadataField(Keywords),
-        new MediaMetadataField(Creator),
-        new MediaMetadataField(Producer),
-        new MediaMetadataField(CreatedAt),
-        new MediaMetadataField(ModifiedAt),
-        new MediaMetadataField(TextExcerpt),
-        new MediaMetadataField(TextExcerptTruncated)
-    ]);
+        Container,
+        PageCount,
+        PdfVersion,
+        PageWidth,
+        PageHeight,
+        IsEncrypted,
+        Title,
+        Author,
+        Subject,
+        Keywords,
+        Creator,
+        Producer,
+        CreatedAt,
+        ModifiedAt,
+        TextExcerpt,
+        TextExcerptTruncated
+    ], new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        [PageWidth] = "pt",
+        [PageHeight] = "pt"
+    });
 
     /// <summary>Preview results carry the rendered page rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.Thumbnail)]);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail]);
 }

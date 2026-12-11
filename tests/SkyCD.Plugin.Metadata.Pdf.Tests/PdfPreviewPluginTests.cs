@@ -24,7 +24,7 @@ public class PdfPreviewPluginTests
 
         Assert.Equal([".pdf"], descriptor.Extensions);
         Assert.Equal("skycd.pdf.preview", descriptor.Schema.Id);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.Schema.Fields).Key);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.Schema.PropertyKeys));
     }
 
     [Fact]

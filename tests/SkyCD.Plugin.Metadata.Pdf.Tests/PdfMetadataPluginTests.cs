@@ -186,7 +186,7 @@ public class PdfMetadataPluginTests
             createdAt: new DateTimeOffset(2020, 1, 2, 3, 4, 5, TimeSpan.Zero)));
 
         Assert.NotEmpty(result);
-        Assert.All(result.Keys, key => Assert.Contains(schema.Fields, field => field.Key == key));
+        Assert.All(result.Keys, key => Assert.Contains(key, schema.PropertyKeys));
     }
 
     [Fact]
