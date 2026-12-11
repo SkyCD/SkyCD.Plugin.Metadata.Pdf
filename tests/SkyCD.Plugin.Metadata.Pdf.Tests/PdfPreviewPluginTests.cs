@@ -59,9 +59,9 @@ public class PdfPreviewPluginTests
 
         var result = await GetPreviewAsync(new PdfPreviewPlugin(new PdfPluginOptions(maxThumbnailDimension: 400), renderer), new ByteArrayMetadataStream(pdf), CancellationToken.None);
 
-        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
-        Assert.Equal("image/png", artifact.ContentType);
-        Assert.Equal(payload, artifact.Data.ToArray());
+        var artifact = Assert.IsType<byte[]>(result);
+
+        Assert.Equal(payload, artifact);
 
         // The first page is the representative one, and the configured bound is passed through.
         Assert.Equal(0, renderer.PageIndex);
@@ -140,11 +140,11 @@ public class PdfPreviewPluginTests
     }
 
     /// <summary>Stub rasterizer that records how the plugin asked for a page.</summary>
-    private static async Task<MediaPreviewArtifact?> GetPreviewAsync(PdfPreviewPlugin plugin,
+    private static async Task<byte[]?> GetPreviewAsync(PdfPreviewPlugin plugin,
         ByteArrayMetadataStream source, CancellationToken token)
     {
         var properties = await PdfMetadataPluginTests.GatherAsync(plugin, source, token);
-        return properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) as MediaPreviewArtifact;
+        return properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) as byte[];
     }
 
     private sealed class StubRenderer : IPdfPageRenderer
