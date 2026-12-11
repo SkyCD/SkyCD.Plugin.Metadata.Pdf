@@ -49,10 +49,10 @@ public sealed class PdfMetadataPlugin : IMetadataGatherer
     public int OutputSchemaVersion => PdfSchema.MetadataSchemaVersion;
     public IReadOnlyList<string> OutputPropertyKeys => PdfSchema.MetadataPropertyKeys;
     public IReadOnlyDictionary<string, string>? OutputUnits => PdfSchema.MetadataUnits;
-    public IReadOnlyList<string> FileExtensions => PdfSchema.Extensions;
-    public IReadOnlyList<string> FileContentTypes => PdfSchema.ContentTypes;
-    public int FilePriority => 0;
-    public bool IsFileOptIn => false;
+    public IReadOnlyList<string> SupportedExtensions => PdfSchema.Extensions;
+    public IReadOnlyList<string> SupportedContentTypes => PdfSchema.ContentTypes;
+    public int GatheringPriority => 0;
+    public bool IsOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)

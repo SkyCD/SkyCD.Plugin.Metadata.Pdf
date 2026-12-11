@@ -18,8 +18,8 @@ public class PdfMetadataPluginTests
     {
         var descriptor = new PdfMetadataPlugin();
 
-        Assert.Equal([".pdf"], descriptor.FileExtensions);
-        Assert.Equal(["application/pdf"], descriptor.FileContentTypes);
+        Assert.Equal([".pdf"], descriptor.SupportedExtensions);
+        Assert.Equal(["application/pdf"], descriptor.SupportedContentTypes);
         Assert.Equal("skycd.pdf.metadata", descriptor.OutputSchemaId);
         Assert.Equal(1, descriptor.OutputSchemaVersion);
     }
