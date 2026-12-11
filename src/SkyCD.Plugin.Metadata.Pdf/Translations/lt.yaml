@@ -1,0 +1,12 @@
+exceptions:
+  sky_cd:
+    plugin:
+      metadata:
+        pdf:
+          exceptions:
+            pdf_authentication_required_exception: "PDF dokumentas apsaugotas slaptažodžiu."
+            pdf_document_parse_exception: "Nepavyko nuskaityti PDF dokumento struktūros."
+            pdf_empty_source_exception: "PDF šaltinis tuščias."
+            pdf_invalid_header_exception: "PDF antraštė netinkama."
+            pdf_source_too_large_exception: "PDF dokumentas viršija palaikomą dydžio ribą."
+            pdf_truncated_source_exception: "PDF dokumentas baigėsi anksčiau, nei perskaitomi visi numatyti duomenys."

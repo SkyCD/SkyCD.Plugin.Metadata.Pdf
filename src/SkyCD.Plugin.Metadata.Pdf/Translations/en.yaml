@@ -1,0 +1,12 @@
+exceptions:
+  sky_cd:
+    plugin:
+      metadata:
+        pdf:
+          exceptions:
+            pdf_authentication_required_exception: "The PDF is protected and requires a password."
+            pdf_document_parse_exception: "The PDF document structure could not be read."
+            pdf_empty_source_exception: "The PDF source is empty."
+            pdf_invalid_header_exception: "The PDF header is invalid."
+            pdf_source_too_large_exception: "The PDF exceeds the supported size limit."
+            pdf_truncated_source_exception: "The PDF ended before all expected data could be read."
