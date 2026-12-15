@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
@@ -35,7 +36,7 @@ public sealed class PdfMetadataPlugin : IMetadataGatherer
 
     private readonly PdfPluginOptions options;
 
-    public PdfMetadataPlugin(ITranslationRegistry registry, PdfPluginOptions? options = null)
+    public PdfMetadataPlugin(ITranslationService registry, PdfPluginOptions? options = null)
     {
         this.options = options ?? PdfPluginOptions.Default;
         ArgumentNullException.ThrowIfNull(registry);
