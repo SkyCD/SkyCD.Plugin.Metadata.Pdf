@@ -25,3 +25,5 @@ jobs:
     with:
       publish: true
       display-name: 'PDF Document Metadata and First-Page Previews'
+      min-host-version: '3.0.3'
+      min-host-version-since: '0.1.5'
