@@ -80,5 +80,5 @@ How the plugin treats unusual files:
 
 ## License
 
-[MIT](LICENSE). The bundled PDF libraries have their own licenses.
+The bundled PDF libraries have their own licenses.
 [Third-party notices](third-party).
