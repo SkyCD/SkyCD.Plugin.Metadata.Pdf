@@ -1,3 +1,3 @@
-PDFium assemblies
+PDFium libraries
 License: BSD-3-Clause
 Source: https://pdfium.googlesource.com/pdfium/
