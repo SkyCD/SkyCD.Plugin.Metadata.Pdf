@@ -81,4 +81,4 @@ How the plugin treats unusual files:
 ## License
 
 The bundled PDF libraries have their own licenses.
-[Third-party notices](third-party).
+[Third-party notices](third-party-licenses).

@@ -1,0 +1,3 @@
+Docnet.Core assemblies
+License: MIT
+Source: https://github.com/GowenGit/docnet
