@@ -1,10 +1,10 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System.Collections.Generic;
 using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+
 using SkyCD.Plugin.Metadata.Pdf.Exceptions;
 using Xunit;
 using SkyCD.Plugin.Metadata.Pdf.Export;

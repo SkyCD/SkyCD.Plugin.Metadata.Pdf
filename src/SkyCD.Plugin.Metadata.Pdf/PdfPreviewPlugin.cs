@@ -1,9 +1,9 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.Pdf.Exceptions;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.Exceptions;
@@ -22,7 +22,7 @@ namespace SkyCD.Plugin.Metadata.Pdf;
 /// reported as needing a credential; no password is requested, guessed or stored, and none is passed to the
 /// rasterizer.
 /// </remarks>
-public sealed class PdfPreviewPlugin : IMetadataGatherer
+public sealed class PdfPreviewPlugin : IMetadataGathererCapability
 {
     public string SourceId => PdfSchema.PreviewSchemaId;
     public string DisplayName => "PDF Preview";
