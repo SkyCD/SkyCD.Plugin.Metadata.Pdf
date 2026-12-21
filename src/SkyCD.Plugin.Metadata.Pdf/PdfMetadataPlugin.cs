@@ -1,11 +1,10 @@
-using SkyCD.SDK.Services;
 using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.Pdf.Exceptions;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.Exceptions;
@@ -23,7 +22,7 @@ namespace SkyCD.Plugin.Metadata.Pdf;
 /// reads structure and text operators only. Fields the document does not carry are omitted rather than
 /// published as empty strings, so "unknown" stays distinguishable from "none".
 /// </remarks>
-public sealed class PdfMetadataPlugin : IMetadataGatherer
+public sealed class PdfMetadataPlugin : IMetadataGathererCapability
 {
     public string SourceId => PdfSchema.MetadataSchemaId;
     public string DisplayName => "Pdf Metadata";
